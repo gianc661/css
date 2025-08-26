@@ -1,6 +1,8 @@
 package com.gabriel.draw.controller;
 
+import com.gabriel.draw.model.Ellipse;
 import com.gabriel.draw.model.Line;
+import com.gabriel.draw.model.Rectangle;
 import com.gabriel.drawfx.DrawMode;
 import com.gabriel.drawfx.ShapeMode;
 import com.gabriel.draw.view.DrawingView;
@@ -23,7 +25,9 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
          drawingView.addMouseListener(this);
          drawingView.addMouseMotionListener(this);
          appService.setDrawMode(DrawMode.Idle);
-         appService.setShapeMode(ShapeMode.Line);
+         //appService.setShapeMode(ShapeMode.Line);
+         //appService.setShapeMode(ShapeMode.Ellipse);
+         appService.setShapeMode(ShapeMode.Rectangle);
      }
     @Override
     public void mouseClicked(MouseEvent e) {
@@ -34,6 +38,7 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
     public void mousePressed(MouseEvent e) {
         Point start;
         if(appService.getDrawMode() == DrawMode.Idle) {
+
             if(appService.getShapeMode() == ShapeMode.Line) {
                 start = e.getPoint();
 
@@ -42,13 +47,43 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
                 appService.setDrawMode(DrawMode.MousePressed);
 
             }
+
+            if(appService.getShapeMode() == ShapeMode.Ellipse) {
+                start = e.getPoint();
+
+                currentShape = new Ellipse(start, start);
+                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape, false);
+                appService.setDrawMode(DrawMode.MousePressed);
+            }
+
+            if(appService.getShapeMode() == ShapeMode.Rectangle) {
+                start = e.getPoint();
+
+                currentShape = new Rectangle(start, start);
+                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape, false);
+                appService.setDrawMode(DrawMode.MousePressed);
+            }
         }
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
          if(appService.getDrawMode() == DrawMode.MousePressed){
+
+
              if(appService.getShapeMode() == ShapeMode.Line) {
+                 end = e.getPoint();
+                 appService.create(currentShape);
+                 appService.setDrawMode(DrawMode.Idle);
+             }
+
+             if(appService.getShapeMode() == ShapeMode.Ellipse) {
+                 end = e.getPoint();
+                 appService.create(currentShape);
+                 appService.setDrawMode(DrawMode.Idle);
+             }
+
+             if(appService.getShapeMode() == ShapeMode.Rectangle) {
                  end = e.getPoint();
                  appService.create(currentShape);
                  appService.setDrawMode(DrawMode.Idle);
@@ -75,6 +110,21 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
                 appService.scale(currentShape,end);
                 currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
             }
+
+            if (appService.getShapeMode() == ShapeMode.Ellipse) {
+                end = e.getPoint();
+                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+                appService.scale(currentShape,end);
+                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+            }
+
+            if (appService.getShapeMode() == ShapeMode.Rectangle) {
+                end = e.getPoint();
+                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+                appService.scale(currentShape,end);
+                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+            }
+
         }
     }
 
