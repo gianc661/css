@@ -2,8 +2,8 @@ package com.gabriel.drawfx.command;
 
 import java.util.Stack;
 public class CommandService {
-    static Stack<Command> undoStack = new Stack<Command>();
-    static Stack<Command> redoStack = new Stack<Command>();
+    public static Stack<Command> undoStack = new Stack<Command>();
+    public static Stack<Command> redoStack = new Stack<Command>();
 
     public static void ExecuteCommand(Command command) {
         command.execute();

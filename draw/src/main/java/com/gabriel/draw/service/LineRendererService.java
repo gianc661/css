@@ -12,8 +12,13 @@ public class LineRendererService implements RendererService {
     @Override
     public void render(Graphics g, Shape shape, boolean xor) {
         Line line = (Line) shape;
-        if(xor) {
-            g.setXORMode(shape.getColor());
+        Color xc = shape.getColor();
+        int r = xc.getRed() ^ 0xFF;
+        int gr = xc.getGreen() ^ 0xFF;
+        int b = xc.getBlue() ^ 0xFF;
+        Color xorColor = new Color (r, gr, b);
+        if (xor) {
+            g.setXORMode(xorColor);
         }
         else {
             g.setColor(shape.getColor());

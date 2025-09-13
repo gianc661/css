@@ -3,6 +3,7 @@ package com.gabriel.draw.controller;
 import com.gabriel.draw.model.Ellipse;
 import com.gabriel.draw.model.Line;
 import com.gabriel.draw.model.Rectangle;
+import com.gabriel.draw.view.DrawingMenuBar;
 import com.gabriel.drawfx.DrawMode;
 import com.gabriel.drawfx.ShapeMode;
 import com.gabriel.draw.view.DrawingView;
@@ -13,13 +14,16 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import java.awt.geom.Ellipse2D;
+import com.gabriel.draw.view.DrawingToolBar;
+
+import static com.gabriel.drawfx.command.CommandService.redoStack;
 
 public class DrawingController  implements MouseListener, MouseMotionListener {
     private Point end;
     final private DrawingView drawingView;
 
     Shape currentShape;
-    AppService appService;
+    private final AppService appService;
      public DrawingController(AppService appService, DrawingView drawingView){
        this.appService = appService;
          this.drawingView = drawingView;
@@ -38,15 +42,40 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
             start = e.getPoint();
             switch (appService.getShapeMode()){
                 case Line:  currentShape = new Line(start, start);
+                    if (appService.getColor() == null){
+                        appService.setColor(currentShape.getColor());
+                    } else {
+                        currentShape.setColor(appService.getColor());
+                    }
+                    if (appService.getFill() != null){
+                        currentShape.setFill(appService.getFill());
+                    }
                     break;
                 case Rectangle:
                     currentShape = new Rectangle(start, start);
+                    if (appService.getColor() == null){
+                        appService.setColor(currentShape.getColor());
+                    } else {
+                        currentShape.setColor(appService.getColor());
+                    }
+                    if (appService.getFill() != null){
+                        currentShape.setFill(appService.getFill());
+                    }
                     break;
                 case  Ellipse:
                     currentShape = new Ellipse(start, start);
+                    if (appService.getColor() == null){
+                        appService.setColor(currentShape.getColor());
+                    } else {
+                        currentShape.setColor(appService.getColor());
+                    }
+                    if (appService.getFill() != null){
+                        currentShape.setFill(appService.getFill());
+                    }
                     break;
+                default: return;
             }
-            currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,false );
+            currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,false  );
             appService.setDrawMode(DrawMode.MousePressed);
         }
     }
@@ -55,8 +84,18 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
     public void mouseReleased(MouseEvent e) {
          if(appService.getDrawMode() == DrawMode.MousePressed){
              end = e.getPoint();
+             currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+             appService.scale(currentShape,end);
+             currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,false );
              appService.create(currentShape);
              appService.setDrawMode(DrawMode.Idle);
+
+             DrawingToolBar.enableUndo();
+             DrawingMenuBar.enableMenuUndo();
+
+             DrawingToolBar.disableRedo();
+             DrawingMenuBar.disableMenuRedo();
+             redoStack.clear();
            }
     }
 

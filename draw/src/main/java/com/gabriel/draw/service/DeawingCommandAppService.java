@@ -1,6 +1,7 @@
 package com.gabriel.draw.service;
 
-import com.gabriel.draw.command.AddShapeCommand;
+import com.gabriel.draw.command.*;
+import com.gabriel.draw.view.DrawingToolBar;
 import com.gabriel.drawfx.DrawMode;
 import com.gabriel.drawfx.ShapeMode;
 import com.gabriel.drawfx.command.Command;
@@ -20,7 +21,7 @@ public class DeawingCommandAppService implements AppService {
 
     @Override
     public void undo() {
-        CommandService.undo();;
+        CommandService.undo();
         appService.repaint();
     }
 
@@ -37,7 +38,8 @@ public class DeawingCommandAppService implements AppService {
 
     @Override
     public void setShapeMode(ShapeMode shapeMode) {
-        appService.setShapeMode(shapeMode);
+        Command command = new SetShapeModeCommand(appService, shapeMode);
+        CommandService.ExecuteCommand(command);
     }
 
     @Override
@@ -47,6 +49,10 @@ public class DeawingCommandAppService implements AppService {
 
     @Override
     public void setDrawMode(DrawMode drawMode) {
+        /*Command command = new SetDrawModeCommand(appService, drawMode);
+        CommandService.ExecuteCommand(command);
+
+         */
         appService.setDrawMode(drawMode);
     }
 
@@ -57,7 +63,8 @@ public class DeawingCommandAppService implements AppService {
 
     @Override
     public void setColor(Color color) {
-        appService.setColor(color);
+        Command command = new SetColorCommand(appService, color);
+        CommandService.ExecuteCommand(command);
     }
 
     @Override
@@ -67,7 +74,8 @@ public class DeawingCommandAppService implements AppService {
 
     @Override
     public void setFill(Color color) {
-        appService.setFill(color);
+        Command command = new SetFillCommand(appService, color);
+        CommandService.ExecuteCommand(command);
     }
 
     @Override
